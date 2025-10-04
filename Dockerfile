@@ -13,4 +13,6 @@ RUN bun install
 EXPOSE 3000
 
 # Define the command to run the app
-ENTRYPOINT bun start
+# ENTRYPOINT bun start
+
+CMD ["bun", "test-db.ts"] 

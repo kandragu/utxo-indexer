@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "bun src/index.ts",
+    "test": "bun test",
+    "test-db": "bun test-db.ts",
     "run-docker": "docker-compose up -d --build"
   },
   "devDependencies": {
@@ -15,6 +17,8 @@
   },
   "dependencies": {
     "fastify": "^4.28.1",
-    "pg": "^8.12.0"
+    "pg": "^8.12.0",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^0.3.27"
   }
 }
