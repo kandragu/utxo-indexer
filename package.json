@@ -5,7 +5,6 @@
   "scripts": {
     "start": "bun src/index.ts",
     "test": "bun test",
-    "test-db": "bun test-db.ts",
     "run-docker": "docker-compose up -d --build"
   },
   "devDependencies": {
