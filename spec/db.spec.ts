@@ -1,12 +1,9 @@
 import { expect, test, beforeAll, afterAll } from "bun:test";
 import { AppDataSource } from "@/db/data-source.js";
-import { Block } from "@/db/models/block.entity.js";
-import { Tx } from "@/db/models/tx.entity.js";
-import { Input } from "@/db/models/input.entity.js";
-import { Output } from "@/db/models/output.entity.js";
-import { balanceOf } from "@/service/utxo.js";
+import { balanceOf, rollbackToHeight } from "@/service/utxo.js";
 import utxo_data from "@/data/utxo/sample1.json";
-import type { TransactionDTO, BlockDTO } from "@/types/dto.js";
+import expectedBalances from "@/data/utxo/expected-balances.json";
+import type { BlockDTO } from "@/types/dto.js";
 import { saveBlock } from "@/service/utxo.js";
 
 // Initialize database connection before all tests
@@ -62,34 +59,6 @@ test("Process UTXO data and check balances at every block", async () => {
   // Start with a clean database
   await truncateAll();
 
-  // expected balances for each block height based on sample1.json
-  const expectedBalances = {
-    1: {
-      addr1: 10n,
-      addr2: 0n,
-      addr3: 0n,
-      addr4: 0n,
-      addr5: 0n,
-      addr6: 0n,
-    },
-    2: {
-      addr1: 0n, // spent in tx2
-      addr2: 4n, // received in tx2
-      addr3: 6n, // received in tx2
-      addr4: 0n,
-      addr5: 0n,
-      addr6: 0n,
-    },
-    3: {
-      addr1: 0n,
-      addr2: 4n, // unchanged
-      addr3: 0n, // spent in tx3 (index 1 of tx2 outputs)
-      addr4: 2n, // received in tx3
-      addr5: 2n, // received in tx3
-      addr6: 2n, // received in tx3
-    },
-  };
-
   // Process each block and verify balances
   for (const block of utxo_data) {
     console.log(`\n🔄 Processing block ${block.height}...`);
@@ -97,9 +66,11 @@ test("Process UTXO data and check balances at every block", async () => {
     // Save the block to database
     await saveBlock(block.height, block.transactions);
 
-    // Verify balances for this block height
+    // Verify balances for this block height using external expected results
     const expectedForThisBlock =
-      expectedBalances[block.height as keyof typeof expectedBalances];
+      expectedBalances.sample1[
+        block.height.toString() as keyof typeof expectedBalances.sample1
+      ];
     console.log(`✅ Block ${block.height} balances:`);
 
     for (const [address, expectedBalance] of Object.entries(
@@ -109,7 +80,7 @@ test("Process UTXO data and check balances at every block", async () => {
       console.log(`  ${address}: ${dbBalance} (expected: ${expectedBalance})`);
 
       // Assert the balance matches expected
-      expect(dbBalance).toBe(expectedBalance);
+      expect(dbBalance).toBe(BigInt(expectedBalance as number));
     }
   }
 
@@ -157,4 +128,45 @@ test("Verify UTXO flow step by step", async () => {
   );
 
   console.log("\n🎉 UTXO flow verification complete!");
+});
+
+test("Rollback test at height = 3 using sample1.json", async () => {
+  // Start with a clean database
+  await truncateAll();
+
+  console.log(
+    "\n🔄 Rollback Test: Testing rollback at height = 3 using sample1.json"
+  );
+
+  // Step 1: Process all 3 blocks from sample1.json
+  console.log("\n📝 Step 1: Processing all 3 blocks from sample1.json...");
+  for (const block of utxo_data) {
+    await saveBlock(block.height, block.transactions);
+    console.log(`  ✅ Block ${block.height} saved`);
+  }
+
+  // Verify final state before rollback (should match height 3 expected balances)
+  console.log("\n💰 Final balances before rollback (height 3):");
+  const expectedAtHeight3 = expectedBalances.sample1["3"];
+  for (const [address, expectedBalance] of Object.entries(expectedAtHeight3)) {
+    const dbBalance = await balanceOf(address);
+    console.log(`  ${address}: ${dbBalance} (expected: ${expectedBalance})`);
+    expect(dbBalance).toBe(BigInt(expectedBalance as number));
+  }
+
+  // Step 2: Rollback to height = 2
+  console.log("\n⏪ Step 2: Rolling back to height = 2...");
+  await rollbackToHeight(2);
+  console.log("  ✅ Rollback completed");
+
+  // Step 3: Verify state after rollback (should match height 2 expected balances)
+  console.log("\n💰 Balances after rollback to height = 2:");
+  const expectedAtHeight2 = expectedBalances.sample1["2"];
+  for (const [address, expectedBalance] of Object.entries(expectedAtHeight2)) {
+    const dbBalance = await balanceOf(address);
+    console.log(`  ${address}: ${dbBalance} (expected: ${expectedBalance})`);
+    expect(dbBalance).toBe(BigInt(expectedBalance as number));
+  }
+
+  console.log("\n🎉 Rollback test completed successfully!");
 });

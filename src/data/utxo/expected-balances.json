@@ -1,0 +1,28 @@
+{
+  "sample1": {
+    "1": {
+      "addr1": 10,
+      "addr2": 0,
+      "addr3": 0,
+      "addr4": 0,
+      "addr5": 0,
+      "addr6": 0
+    },
+    "2": {
+      "addr1": 0,
+      "addr2": 4,
+      "addr3": 6,
+      "addr4": 0,
+      "addr5": 0,
+      "addr6": 0
+    },
+    "3": {
+      "addr1": 0,
+      "addr2": 4,
+      "addr3": 0,
+      "addr4": 2,
+      "addr5": 2,
+      "addr6": 2
+    }
+  }
+}
