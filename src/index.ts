@@ -1,64 +1,35 @@
-import Fastify from 'fastify';
-import { Pool } from 'pg';
-import { randomUUID } from 'crypto';
+import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
+import Fastify from "fastify";
+import { AppDataSource } from "./db/data-source";
+import { blocksRoute } from "./routes/blocks.route";
 
-const fastify = Fastify({ logger: true });
+const fastify = Fastify({
+  logger: true,
+}).withTypeProvider<TypeBoxTypeProvider>();
 
-fastify.get('/', async (request, reply) => {
-  return { hello: 'world' };
+fastify.get("/", async (request, reply) => {
+  return { hello: "world" };
 });
 
-async function testPostgres(pool: Pool) {
-  const id = randomUUID();
-  const name = 'Satoshi';
-  const email = 'Nakamoto';
-
-  await pool.query(`DELETE FROM users;`);
-
-  await pool.query(`
-    INSERT INTO users (id, name, email)
-    VALUES ($1, $2, $3);
-  `, [id, name, email]);
-
-  const { rows } = await pool.query(`
-    SELECT * FROM users;
-  `);
-
-  console.log('USERS', rows);
-}
-
-async function createTables(pool: Pool) {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS users (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL
-    );
-  `);
-}
-
 async function bootstrap() {
-  console.log('Bootstrapping...');
-  const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl) {
-    throw new Error('DATABASE_URL is required');
+  console.log("Bootstrapping...");
+
+  await AppDataSource.initialize(); // TypeORM
+  if (!AppDataSource.isInitialized) {
+    throw new Error("Failed to initialize database");
   }
 
-  const pool = new Pool({
-    connectionString: databaseUrl
-  });
-
-  await createTables(pool);
-  await testPostgres(pool);
+  fastify.register(blocksRoute);
 }
 
 try {
   await bootstrap();
   await fastify.listen({
     port: 3000,
-    host: '0.0.0.0'
-  })
+    host: "0.0.0.0",
+  });
 } catch (err) {
-  fastify.log.error(err)
-  process.exit(1)
-};
+  fastify.log.error(err);
+  await AppDataSource.destroy();
+  process.exit(1);
+}
