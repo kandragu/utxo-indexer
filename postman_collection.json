@@ -1,0 +1,426 @@
+{
+  "info": {
+    "name": "UTXO Indexer API - Complete Test Suite",
+    "description": "Comprehensive test collection for the /blocks endpoint including valid blocks, error cases, and validation scenarios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check - GET /",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        }
+      }
+    },
+    {
+      "name": "Get Balance - addr1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/balance/addr1",
+          "host": ["{{base_url}}"],
+          "path": ["balance", "addr1"]
+        }
+      }
+    },
+    {
+      "name": "Get Balance - addr2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/balance/addr2",
+          "host": ["{{base_url}}"],
+          "path": ["balance", "addr2"]
+        }
+      }
+    },
+    {
+      "name": "Get Balance - addr3",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/balance/addr3",
+          "host": ["{{base_url}}"],
+          "path": ["balance", "addr3"]
+        }
+      }
+    },
+    {
+      "name": "Get Balance - addr4",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/balance/addr4",
+          "host": ["{{base_url}}"],
+          "path": ["balance", "addr4"]
+        }
+      }
+    },
+    {
+      "name": "Get Balance - addr5",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/balance/addr5",
+          "host": ["{{base_url}}"],
+          "path": ["balance", "addr5"]
+        }
+      }
+    },
+    {
+      "name": "Get Balance - addr6",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/balance/addr6",
+          "host": ["{{base_url}}"],
+          "path": ["balance", "addr6"]
+        }
+      }
+    },
+    {
+      "name": "Rollback to Height 2",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/rollback?height=2",
+          "host": ["{{base_url}}"],
+          "path": ["rollback"],
+          "query": [
+            {
+              "key": "height",
+              "value": "2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Rollback to Height 1",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/rollback?height=1",
+          "host": ["{{base_url}}"],
+          "path": ["rollback"],
+          "query": [
+            {
+              "key": "height",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Error Case - Rollback Invalid Height",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/rollback?height=0",
+          "host": ["{{base_url}}"],
+          "path": ["rollback"],
+          "query": [
+            {
+              "key": "height",
+              "value": "0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Valid Genesis Block (Height 1)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"d1582b9e2cac15e170c39ef2e85855ffd7e6a820550a8ca16a2f016d366503dc\",\n  \"height\": 1,\n  \"transactions\": [\n    {\n      \"id\": \"tx1\",\n      \"inputs\": [],\n      \"outputs\": [\n        {\n          \"address\": \"addr1\",\n          \"value\": 10\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Valid Block 2 (Height 2)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"c4701d0bfd7179e1db6e33e947e6c718bbc4a1ae927300cd1e3bda91a930cba5\",\n  \"height\": 2,\n  \"transactions\": [\n    {\n      \"id\": \"tx2\",\n      \"inputs\": [\n        {\n          \"txId\": \"tx1\",\n          \"index\": 0\n        }\n      ],\n      \"outputs\": [\n        {\n          \"address\": \"addr2\",\n          \"value\": 4\n        },\n        {\n          \"address\": \"addr3\",\n          \"value\": 6\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Valid Block 3 (Height 3)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"4e5f22a2abacfaf2dcaaeb1652aec4eb65028d0f831fa435e6b1ee931c6799ec\",\n  \"height\": 3,\n  \"transactions\": [\n    {\n      \"id\": \"tx3\",\n      \"inputs\": [\n        {\n          \"txId\": \"tx2\",\n          \"index\": 1\n        }\n      ],\n      \"outputs\": [\n        {\n          \"address\": \"addr4\",\n          \"value\": 2\n        },\n        {\n          \"address\": \"addr5\",\n          \"value\": 2\n        },\n        {\n          \"address\": \"addr6\",\n          \"value\": 2\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Error Case - Invalid Block ID",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"some-invalid-id\",\n  \"height\": 4,\n  \"transactions\": [\n    {\n      \"id\": \"tx4\",\n      \"inputs\": [],\n      \"outputs\": [\n        {\n          \"address\": \"addr7\",\n          \"value\": 10\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Error Case - Missing Required Field (id)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"height\": 1,\n  \"transactions\": [\n    {\n      \"id\": \"tx1\",\n      \"inputs\": [],\n      \"outputs\": [\n        {\n          \"address\": \"addr1\",\n          \"value\": 10\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Error Case - Wrong Height Sequence",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"c4701d0bfd7179e1db6e33e947e6c718bbc4a1ae927300cd1e3bda91a930cba5\",\n  \"height\": 3,\n  \"transactions\": [\n    {\n      \"id\": \"tx2\",\n      \"inputs\": [\n        {\n          \"txId\": \"tx1\",\n          \"index\": 0\n        }\n      ],\n      \"outputs\": [\n        {\n          \"address\": \"addr2\",\n          \"value\": 4\n        },\n        {\n          \"address\": \"addr3\",\n          \"value\": 6\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Error Case - Non-existent Input",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"c4701d0bfd7179e1db6e33e947e6c718bbc4a1ae927300cd1e3bda91a930cba5\",\n  \"height\": 2,\n  \"transactions\": [\n    {\n      \"id\": \"tx2\",\n      \"inputs\": [\n        {\n          \"txId\": \"non-existent-tx\",\n          \"index\": 0\n        }\n      ],\n      \"outputs\": [\n        {\n          \"address\": \"addr2\",\n          \"value\": 4\n        },\n        {\n          \"address\": \"addr3\",\n          \"value\": 6\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Error Case - Double Spend",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"c4701d0bfd7179e1db6e33e947e6c718bbc4a1ae927300cd1e3bda91a930cba5\",\n  \"height\": 2,\n  \"transactions\": [\n    {\n      \"id\": \"tx2\",\n      \"inputs\": [\n        {\n          \"txId\": \"tx1\",\n          \"index\": 0\n        },\n        {\n          \"txId\": \"tx1\",\n          \"index\": 0\n        }\n      ],\n      \"outputs\": [\n        {\n          \"address\": \"addr2\",\n          \"value\": 4\n        },\n        {\n          \"address\": \"addr3\",\n          \"value\": 6\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Error Case - Balance Mismatch",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"c4701d0bfd7179e1db6e33e947e6c718bbc4a1ae927300cd1e3bda91a930cba5\",\n  \"height\": 2,\n  \"transactions\": [\n    {\n      \"id\": \"tx2\",\n      \"inputs\": [\n        {\n          \"txId\": \"tx1\",\n          \"index\": 0\n        }\n      ],\n      \"outputs\": [\n        {\n          \"address\": \"addr2\",\n          \"value\": 4\n        },\n        {\n          \"address\": \"addr3\",\n          \"value\": 7\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Error Case - Non-genesis Block with No Inputs",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"c4701d0bfd7179e1db6e33e947e6c718bbc4a1ae927300cd1e3bda91a930cba5\",\n  \"height\": 2,\n  \"transactions\": [\n    {\n      \"id\": \"tx2\",\n      \"inputs\": [],\n      \"outputs\": [\n        {\n          \"address\": \"addr2\",\n          \"value\": 10\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Error Case - Invalid Schema - Negative Height",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"block1\",\n  \"height\": -1,\n  \"transactions\": [\n    {\n      \"id\": \"tx1\",\n      \"inputs\": [],\n      \"outputs\": [\n        {\n          \"address\": \"addr1\",\n          \"value\": 10\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Error Case - Invalid Schema - Empty Transactions",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"block1\",\n  \"height\": 1,\n  \"transactions\": []\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    },
+    {
+      "name": "Error Case - Invalid Schema - Negative Output Value",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"block1\",\n  \"height\": 1,\n  \"transactions\": [\n    {\n      \"id\": \"tx1\",\n      \"inputs\": [],\n      \"outputs\": [\n        {\n          \"address\": \"addr1\",\n          \"value\": -10\n        }\n      ]\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/blocks",
+          "host": ["{{base_url}}"],
+          "path": ["blocks"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    }
+  ]
+}
