@@ -55,10 +55,11 @@ export async function validateAndIngestBlock(ds: DataSource, body: BlockBody) {
       }
 
       if (t.inputs.length === 0) {
-        // According to your rule, equality must hold; with empty inputs this implies sumOut==0
-        if (sumOut !== 0n) {
+        // Genesis block (height 1) can have outputs without inputs
+        // All other blocks must have sum(inputs) == sum(outputs)
+        if (body.height !== 1 && sumOut !== 0n) {
           badRequest(
-            `transaction ${t.id}: inputs empty but outputs sum=${sumOut} (must be 0)`
+            `transaction ${t.id}: inputs empty but outputs sum=${sumOut} (must be 0 for non-genesis blocks)`
           );
         }
       } else {
