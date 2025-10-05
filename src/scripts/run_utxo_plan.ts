@@ -1,13 +1,10 @@
 #!/usr/bin/env bun
 import "reflect-metadata";
 import { AppDataSource } from "@/db/data-source.js";
-import { Block } from "@/db/models/block.entity.js";
-import { Tx } from "@/db/models/tx.entity.js";
-import { Input } from "@/db/models/input.entity.js";
-import { Output } from "@/db/models/output.entity.js";
 
 import type { TransactionDTO, BlockDTO } from "../types/dto.js";
 import { balanceOf } from "../service/utxo.js";
+import { rollbackToHeight, saveBlock } from "../service/utxo.js";
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -68,50 +65,6 @@ async function logBalances(tag: string, addresses: Set<string>) {
     entries.push([a, bal.toString()]);
   }
   console.log(tag, Object.fromEntries(entries));
-}
-
-async function saveBlock(height: number, txs: TransactionDTO[]) {
-  // create a deterministic id based on height
-  const block = new Block();
-  block.id = `block-${height}`;
-  block.height = String(height);
-  await AppDataSource.manager.save(block);
-
-  for (const t of txs) {
-    // Tx
-    const tx = new Tx();
-    tx.id = t.id;
-    tx.blockId = block.id;
-    await AppDataSource.manager.save(tx);
-
-    // Outputs first (so same-block spends of earlier txs work)
-    for (let idx = 0; idx < t.outputs.length; idx++) {
-      const out = new Output();
-      out.txId = tx.id;
-      out.idx = idx;
-      out.address = t.outputs[idx]!.address;
-      out.value = String(t.outputs[idx]!.value);
-      await AppDataSource.manager.save(out);
-    }
-
-    // Inputs second (must reference already-created outputs)
-    for (let idx = 0; idx < t.inputs.length; idx++) {
-      const inp = new Input();
-      inp.txId = tx.id;
-      inp.idx = idx;
-      inp.sourceTxId = t.inputs[idx]!.txId;
-      inp.sourceIdx = t.inputs[idx]!.index;
-      await AppDataSource.manager.save(inp);
-    }
-  }
-}
-
-async function rollbackToHeight(height: number) {
-  await AppDataSource.getRepository(Block)
-    .createQueryBuilder()
-    .delete()
-    .where("height::bigint > :h", { h: height })
-    .execute();
 }
 
 async function main() {
